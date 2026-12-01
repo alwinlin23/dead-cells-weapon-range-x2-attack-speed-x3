@@ -16,9 +16,12 @@ from range_data import (
 
 ROOT = Path(__file__).resolve().parent
 TITLE = "Melee Weapon Range ×2 | 近战武器攻击范围×2"
+COMBINED_TITLE = "Melee Range ×2 + Triple Attack Speed | 近战范围×2 + 三倍攻速"
 RANGE_ITEM_ID = "3849121971"
-REPO_URL = "https://github.com/alwinlin23/dead-cells-weapon-range-x2"
-ALL_LEGEND_URL = "https://steamcommunity.com/sharedfiles/filedetails/?id=3848574574"
+COMBINED_ITEM_ID = "3849154719"
+REPO_URL = "https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3"
+WORKSHOP_URL = "https://steamcommunity.com/sharedfiles/filedetails/?id="
+ALL_LEGEND_URL = WORKSHOP_URL + "3848574574"
 DESCRIPTION = f"""[h2]简体中文[/h2]
 
 又拿回那套老装备了？换个攻击范围试试。
@@ -27,15 +30,26 @@ DESCRIPTION = f"""[h2]简体中文[/h2]
 
 近战连招每一段的命中范围都翻倍了。指虎可以站开一点打，拿长矛就试试隔多远还能戳到怪。下回掉了把平时会回收的武器，先带它过一张图。震地之刃的地面冲击波和蛇牙的索敌距离也会变长。
 
-订阅后进游戏，在「选项 → 玩法」打开 Mod 界面。开一局普通模式，在列表里勾选 [b]{TITLE}[/b]。
+[h3]为什么有两个版本？[/h3]
+
+做完范围版，我想和「三倍攻速」一起玩，开新局才发现游戏会报冲突。两个 Mod 都改到了武器表里的 76 行。命中框和出手、收招时间是不同字段，游戏判冲突看的是整行。于是我把两边的改动装进一份包，勾一次就能打得又快又远。
+
+[list]
+[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]近战范围 ×2[/url]。只想把近战打远一点，选这份。
+[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]近战范围 ×2 + 三倍攻速[/url]。想同时加范围和攻速，选这份。
+[/list]
+
+攻速改动来自 [url={WORKSHOP_URL}{TRIPLE_SPEED_ID}]三倍攻速原作[/url]。
+
+[h3]怎么用[/h3]
+
+订阅你要玩的版本，在「选项 → 玩法」打开 Mod 界面。开一局普通模式，在列表里勾选你选的这一份。
 
 做 All Legend 也是这个想法。商店里那把一直没买过的剑，挂了个 L，说不定就想买下来砍两下。[url={ALL_LEGEND_URL}]试试 All Legend · 全武器传奇[/url]
 
 适用于《死亡细胞》Update {GAME_UPDATE}。国王权杖以身体接触命中，工坊版无法调整这段判定。
 
 觉得哪把武器太离谱，或者发现哪一段连招没打远，欢迎在留言区报一下武器名。
-
-三倍攻速也改了同一批武器，两款工坊 Mod 会冲突。想叠加这两个效果，GitHub 里有合并包的做法。
 
 [url={REPO_URL}]GitHub 源码、构建和测试[/url]
 
@@ -47,7 +61,20 @@ Gauntlets in the shop? Too short. Then I spot the weapon I always use and buy it
 
 Each hit in a melee combo reaches twice as far. Try the gauntlets from a step back, or see how much of a gap you can poke across with a spear. Next time a weapon you'd usually recycle drops, take it through a biome first. Seismic Strike's ground wave and Snake Fangs' target search reach farther too.
 
-Subscribe, enable the mod interface in Gameplay options, then start a new Normal Mode run and select [b]{TITLE}[/b].
+[h3]Why are there two versions?[/h3]
+
+After making the range mod, I tried running it with Triple Attack Speed and the game flagged a conflict. Both mods edit 76 of the same weapon rows. Hitboxes and attack timings are different fields, but Dead Cells checks for conflicts across the whole row. I put both changes in one pack so one tick in the mod menu gives you both effects.
+
+[list]
+[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]Melee Range ×2[/url]. Pick this if you just want more reach.
+[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]Melee Range ×2 + Triple Attack Speed[/url]. Pick this for more reach and faster attacks.
+[/list]
+
+Attack timings come from the [url={WORKSHOP_URL}{TRIPLE_SPEED_ID}]original Triple Attack Speed mod[/url].
+
+[h3]How to use it[/h3]
+
+Subscribe to the version you want, enable the mod menu in Gameplay options, then select that version when you start a new Normal Mode run.
 
 Same reason I made All Legend. Put an L on that sword I always leave in the shop and suddenly I want to give it a swing. [url={ALL_LEGEND_URL}]Try All Legend[/url]
 
@@ -55,17 +82,7 @@ Supports Dead Cells Update {GAME_UPDATE}. The Workshop build cannot extend the K
 
 If a swing feels over the top or still seems short, drop the weapon name in the comments.
 
-Triple Attack Speed edits the same weapon rows, so the two Workshop mods conflict. See GitHub for how to build a single pack with both effects.
-
 [url={REPO_URL}]Source, build and tests on GitHub[/url]"""
-
-COMBINED_TITLE = "Melee Range ×2 + Triple Attack Speed | 近战范围×2 + 三倍攻速"
-COMBINED_DESCRIPTION = f"""近战命中范围 ×2，加上已订阅的「三倍攻速」。开新局时选择这个合并包。
-
-Double melee reach with the subscribed Triple Attack Speed changes. Select this combined mod when starting a new run.
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id={TRIPLE_SPEED_ID}]三倍攻速 / Triple Attack Speed[/url]
-[url={REPO_URL}]近战范围源码 / Melee range source[/url]"""
 
 
 def vdf_string(value):
@@ -86,18 +103,18 @@ def build(game_dir, output, item_id=None, *, speed_pak=None):
     item_id = item_id if item_id is not None else published_id(manifest)
     if speed_pak is not None and item_id in (RANGE_ITEM_ID, TRIPLE_SPEED_ID):
         raise ValueError("Build the combined package in a separate upload directory.")
-    preview = ROOT / "workshop-preview.png"
+    preview = ROOT / ("compatibility-preview.png" if speed_pak is not None else "workshop-preview.png")
     if not preview.is_file():
         raise FileNotFoundError(preview)
 
     sheets = load_sheets(read_castledb(game_dir))
-    title, description = TITLE, DESCRIPTION
+    title = TITLE
     note = "v1.0.0 — Double data-driven melee reach / 近战数据判定范围翻倍"
     if speed_pak is None:
         overrides = changes(sheets)
     else:
         overrides = combine_speed_and_range(sheets, read_speed_rows(speed_pak))
-        title, description = COMBINED_TITLE, COMBINED_DESCRIPTION
+        title = COMBINED_TITLE
         note = "Combine melee range and triple attack speed / 合并近战范围和三倍攻速"
     if not overrides.get("weapon"):
         raise ValueError("The installed database has no melee hitboxes to patch.")
@@ -119,7 +136,7 @@ def build(game_dir, output, item_id=None, *, speed_pak=None):
         "previewfile": str(preview),
         "visibility": "0",
         "title": title,
-        "description": description,
+        "description": DESCRIPTION,
         "changenote": note,
     }
     lines = [f"\t{vdf_string(key)}\t{vdf_string(value)}" for key, value in fields.items()]

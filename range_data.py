@@ -11,6 +11,7 @@ APP_ID = "588650"
 BUILD_ID = "23762174"
 GAME_UPDATE = "35.9"
 DEFAULT_GAME = Path.home() / "Library/Application Support/Steam/steamapps/common/Dead Cells"
+TRIPLE_SPEED_ID = "2901261637"
 
 # The same generic field names are used for crit conditions, angles and timing.
 # Only include fields that the corresponding weapon reads as a spatial distance.
@@ -54,6 +55,87 @@ def read_castledb(game_dir):
 
 def load_sheets(raw):
     return {sheet["name"]: sheet for sheet in json.loads(raw)["sheets"]}
+
+
+def installed_speed_pak(game_dir):
+    steamapps = game_dir.resolve().parent.parent
+    return steamapps / "workshop" / "content" / APP_ID / TRIPLE_SPEED_ID / "res.pak"
+
+
+def read_speed_rows(path):
+    """Read the subscribed speed mod's weapon and item overrides."""
+    archive = path.read_bytes()
+    magic, start, size = struct.unpack_from("<4sII", archive)
+    if magic not in (b"PAK\x00", b"PAK\x01") or not 16 < start <= len(archive):
+        raise ValueError("Invalid attack speed PAK header.")
+    if start + size != len(archive) or archive[start - 4:start] != b"DATA":
+        raise ValueError("Invalid attack speed PAK size.")
+    directory = archive[12:start - 4]
+    cursor = 0
+    rows = {}
+
+    def read_entry(parent):
+        nonlocal cursor
+        if cursor >= len(directory):
+            raise ValueError("Truncated attack speed PAK directory.")
+        end = cursor + directory[cursor] + 1
+        if end >= len(directory):
+            raise ValueError("Truncated attack speed PAK entry.")
+        name = directory[cursor + 1:end].decode("utf-8")
+        kind = directory[end]
+        cursor = end + 1
+        path_parts = (*parent, name)
+        if kind == 1 and len(path_parts) <= 3:
+            count, = struct.unpack_from("<I", directory, cursor)
+            cursor += 4
+            for _ in range(count):
+                read_entry(path_parts)
+            return
+
+        if not (
+            kind == 0 and len(path_parts) == 4
+            and path_parts[:2] == ("", "data.cdb_")
+            and path_parts[2] in ("weapon", "item") and name.endswith(".json")
+        ):
+            raise ValueError(f"Unexpected attack speed PAK entry: {'/'.join(path_parts)}")
+        offset, length, checksum = struct.unpack_from("<III", directory, cursor)
+        cursor += 12
+        payload = archive[start + offset:start + offset + length]
+        if len(payload) != length or zlib.adler32(payload) != checksum:
+            raise ValueError(f"Invalid attack speed PAK payload: {name}")
+
+        table = path_parts[2]
+        key = name[:-5]
+        row = json.loads(payload)
+        table_rows = rows.setdefault(table, {})
+        id_field = "item" if table == "weapon" else "id"
+        if not isinstance(row, dict) or row.get(id_field) != key or key in table_rows:
+            raise ValueError(f"Invalid or duplicate attack speed row: {table}/{key}")
+        table_rows[key] = row
+
+    read_entry(())
+    if cursor != len(directory) or not rows.get("weapon"):
+        raise ValueError("The attack speed PAK is missing its weapon rows.")
+    return rows
+
+
+def combine_speed_and_range(sheets, speed_rows):
+    """Scale distances in the speed-adjusted rows before writing one PAK."""
+    effective = sheets.copy()
+    for table, overrides in speed_rows.items():
+        sheet = sheets[table]
+        id_field = "item" if table == "weapon" else "id"
+        originals = sheet["lines"]
+        unknown = overrides.keys() - {row.get(id_field) for row in originals}
+        if unknown:
+            raise ValueError(f"Attack speed rows missing from the game: {table}/{', '.join(sorted(unknown))}")
+        effective[table] = {**sheet, "lines": [overrides.get(row.get(id_field), row) for row in originals]}
+
+    # Both changes must share a single row when they affect the same weapon.
+    combined = {table: rows.copy() for table, rows in speed_rows.items()}
+    for table, rows in changes(effective).items():
+        combined.setdefault(table, {}).update(rows)
+    return combined
 
 
 def scale_fields(row, fields):

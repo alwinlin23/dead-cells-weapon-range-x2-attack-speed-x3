@@ -11,7 +11,10 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from range_data import BUILD_ID, DEFAULT_GAME, changes, load_sheets, pack_rows, read_castledb
+from range_data import (
+    BUILD_ID, DEFAULT_GAME, changes, combine_speed_and_range, installed_speed_pak,
+    load_sheets, pack_rows, read_castledb, read_speed_rows,
+)
 
 
 CHECKED_BOOT = "3d0b4b5b0b297e42e312887fe4f3e781a1f459a84a543e839850a6511ecdd84e"
@@ -205,11 +208,11 @@ def run(game, root, raw, boot, candidate, weapons, overrides, enabled):
     if enabled:
         merged = load_sheets((root / "merged.json").read_bytes())
         for table, key in (("item", "id"), ("weapon", "item")):
-            rows = {row[key]: row for row in merged[table]["lines"]}
-            field = "props" if table == "item" else "strikeChain"
+            rows = {row[key]: row for row in merged[table]["lines"] if key in row}
             for name, row in overrides.get(table, {}).items():
-                if rows[name][field] != row[field]:
-                    raise ValueError(f"Workshop merge changed {table}/{name} unexpectedly")
+                for field, value in row.items():
+                    if not field.startswith("__") and rows[name].get(field) != value:
+                        raise ValueError(f"Workshop merge changed {table}/{name}/{field} unexpectedly")
 
     return len(expected), sum(len(values) // 4 for values in expected.values())
 
@@ -218,8 +221,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-dir", type=Path, default=DEFAULT_GAME)
     parser.add_argument("--pak", type=Path)
+    speed = parser.add_mutually_exclusive_group()
+    speed.add_argument("--with-triple-speed", action="store_true")
+    speed.add_argument("--speed-pak", type=Path)
     args = parser.parse_args()
     game = args.game_dir.expanduser().resolve()
+    speed_pak = installed_speed_pak(game) if args.with_triple_speed else args.speed_pak
     try:
         boot = (game / "hlboot.dat").read_bytes()
         if hashlib.sha256(boot).hexdigest() != CHECKED_BOOT:
@@ -227,6 +234,10 @@ def main():
         raw = read_castledb(game)
         sheets = load_sheets(raw)
         overrides = changes(sheets)
+        if speed_pak is not None:
+            speed_pak = speed_pak.expanduser()
+            speed_rows = read_speed_rows(speed_pak)
+            overrides = combine_speed_and_range(sheets, speed_rows)
         candidate = args.pak.read_bytes() if args.pak else pack_rows(overrides)
         groups = sheets["item"]["props"]["separatorTitles"]
         melee = {row["id"] for row in sheets["item"]["lines"] if groups[row["group"]] == "Melee"}
@@ -237,10 +248,22 @@ def main():
             if row["item"] in melee or row["item"] in {"AlucardShield", "ThrowingCards"}
         ]
         with TemporaryDirectory(prefix="melee-range-test-") as work:
-            for name, enabled in (("vanilla", False), ("workshop", True)):
-                count, strikes = run(game, Path(work) / name, raw, boot, candidate, weapons, overrides, enabled)
-                print(f"{name}: {strikes} hitboxes across {count} weapon rows passed")
-    except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
+            root = Path(work)
+            count, strikes = run(game, root / "vanilla", raw, boot, candidate, weapons, {}, False)
+            print(f"vanilla: {strikes} hitboxes across {count} weapon rows passed")
+            if speed_pak is not None:
+                # Read the speed-only rows back through the engine as a separate control.
+                speed_only = root / "speed-only"
+                speed_weapons = [(item, strikes, 1) for item, strikes, _ in weapons]
+                run(game, speed_only, raw, boot, speed_pak.read_bytes(), speed_weapons, speed_rows, True)
+                merged_speed = load_sheets((speed_only / "merged.json").read_bytes())
+                # Keep every field from the speed-only result except the scaled distances.
+                for table, rows in changes(merged_speed).items():
+                    overrides[table].update(rows)
+                print("speed-only: hitboxes and all subscribed weapon/item overrides passed")
+            count, strikes = run(game, root / "workshop", raw, boot, candidate, weapons, overrides, True)
+            print(f"workshop: {strikes} hitboxes across {count} weapon rows passed")
+    except (ValueError, KeyError, OSError, struct.error, subprocess.SubprocessError) as error:
         parser.exit(1, f"Engine test failed: {error}\n")
 
 

@@ -4,7 +4,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-from range_data import changes, pack_rows, read_castledb
+from range_data import changes, combine_speed_and_range, pack_rows, read_castledb, read_speed_rows, with_index
 
 
 def strike(width, height, shape, x=0, y=0, **props):
@@ -61,6 +61,40 @@ class RangeDataTest(unittest.TestCase):
         self.assertEqual(pak[header_size - 4:header_size], b"DATA")
         self.assertIn(b"\x10SismicBlade.json\x00", pak[:header_size])
         self.assertNotIn(b"FastBow", pak)
+
+    def test_combined_pack_keeps_speed_rows_and_scales_only_melee_distance(self):
+        sword = with_index({"item": "SismicBlade", "strikeChain": [
+            {**strike(3, 0, 0, 0.3, -0.5, range=9, speed=0.4),
+             "charge": 0.1, "animSpd": 2, "hitFrame": 4, "lockCtrlAfter": 0.04},
+        ]}, 0)
+        bow = with_index({"item": "FastBow", "strikeChain": [
+            {**strike(4, 2, 1, range=7), "charge": 0.1},
+        ]}, 2)
+        bow_item = with_index({"id": "FastBow", "group": 1, "props": {"range": 8},
+                               "commonProps": {"reloadTime": 0.2}}, 2, 1, "Ranged")
+        speed = {"weapon": {"SismicBlade": sword, "FastBow": bow}, "item": {"FastBow": bow_item}}
+
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / "res.pak"
+            archive.write_bytes(pack_rows(speed))
+            self.assertEqual(read_speed_rows(archive), speed)
+            combined = combine_speed_and_range(self.game, read_speed_rows(archive))
+            archive.write_bytes(pack_rows(combined))
+            self.assertEqual(read_speed_rows(archive), combined)
+            archive.write_bytes(archive.read_bytes()[:-1] + b"!")
+            with self.assertRaisesRegex(ValueError, "payload"):
+                read_speed_rows(archive)
+
+        swing, = combined["weapon"]["SismicBlade"]["strikeChain"]
+        self.assertEqual(swing["area"], {"width": 6, "height": 0, "shape": 0,
+                                         "offsetCaseX": 0.6, "offsetCaseY": -1})
+        self.assertEqual(swing["props"], {"range": 18, "speed": 0.4})
+        for field in ("charge", "animSpd", "hitFrame", "lockCtrlAfter"):
+            self.assertEqual(swing[field], sword["strikeChain"][0][field])
+        self.assertEqual(combined["weapon"]["FastBow"], bow)
+        self.assertEqual(combined["item"]["FastBow"], bow_item)
+        self.assertIn("SnakeFang", combined["weapon"])
+        self.assertEqual(sword["strikeChain"][0]["area"]["width"], 3)
 
     def test_read_stock_pak_and_reject_corrupt_checksum(self):
         payload = b'{"sheets": []}'

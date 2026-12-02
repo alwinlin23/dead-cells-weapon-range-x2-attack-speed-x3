@@ -1,95 +1,88 @@
-# Melee Range ×2 + Triple Attack Speed | 近战范围×2 + 三倍攻速
+# Dead Cells Attack Range ×2 / ×3 | 死亡细胞攻击范围模组
 
 [简体中文](#简体中文) · [English](#english)
 
 ## 简体中文
 
-**同一套装备玩腻了？** 我进商店也总买那几把。平时嫌手短的武器，这回让它打两倍远，或者连攻速也提到三倍。想试试传奇词条，就开 All Legend，捡把带 L 的打一关。
+**同一套装备玩腻了？** 指虎嫌手短，重剑嫌出手慢，最后又买回那把老熟人。先把手伸长一点，想打快了就加攻速，想看看平时回收的装备带 L 是什么样，就开 All Legend 打一关。
 
-1. [近战攻击距离 ×2](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3#melee-range-x2)。先试这档。嫌指虎手短的话，退一步再出拳。
-2. [近战攻击距离 ×2 + 三倍攻速](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3#melee-range-x2-attack-speed-x3)。范围够了还嫌慢，就换合并版。把以前嫌起手慢的那把大剑捡回来，打一整套试试。
-3. 还不够爽？开着合并版再加 [All Legend · 全武器传奇](https://github.com/alwinlin23/dead-cells-all-legend)（工坊 v0.3.0）。看看那把你老回收的武器，带了传奇词条好不好用。
+1. [攻击范围 ×2](#melee-range-x2)。先退半步，再试试那副指虎。
+2. [攻击范围 ×2 + 三倍攻速](#melee-range-x2-attack-speed-x3)。距离够了还嫌慢，就捡把重剑打一整套。
+3. [攻击范围 ×3](#attack-range-x3)。还想打得更远，换电鞭试试能从哪儿勾到怪。
+4. [攻击范围 ×3 + 三倍攻速](#attack-range-x3-attack-speed-x3)。想站得远也想出手快，就开这档。
+5. 挑一档范围，再加 [All Legend · 全武器传奇](https://github.com/alwinlin23/dead-cells-all-legend)（工坊 v0.3.0）。刷到带 L 的冷门武器，带它打一关再决定回不回收。
 
-近战连招每一段的命中范围都翻倍了。拿长矛试试隔多远还能戳到怪。震地之刃的地面冲击波和蛇牙的索敌距离也会变长。
+四个范围版都会按档位放大近战命中框和常规刀光。瓦尔蒙特长鞭的鞭梢、触手的伸出距离和晨星鞭的链长也一起放大。电鞭能从更远的地方索敌和连锁，闪电、火焰喷射和冰霜爆破的直接命中范围也拉远了。
 
-### 怎么用
+死神镰刀第四击用的是专属特效。国王权杖靠身体接触命中。更新适用于《死亡细胞》Update 35.9，已用 macOS Steam 构建 `23762174` 验证。
 
-1. 在 Steam 创意工坊订阅你要的版本。
-2. 在「选项 → 玩法」开启 Mod 界面。
-3. 开一局普通模式，从两个近战版本中选一个勾上。
+在游戏「选项 → 玩法」开启 Mod 界面，开一局新的普通模式，选一个攻击范围版。带攻速的两档已包含原版三倍攻速数据。想刷传奇就同局再加 All Legend 工坊 v0.3.0。[三倍攻速原作](https://steamcommunity.com/sharedfiles/filedetails/?id=2901261637)
 
-[近战范围 ×2](https://steamcommunity.com/sharedfiles/filedetails/?id=3849121971) · [近战范围 ×2 + 三倍攻速](https://steamcommunity.com/sharedfiles/filedetails/?id=3849154719)
-
-适用于《死亡细胞》Update 35.9。已用 macOS Steam 构建 `23762174` 核对近战连招的实际命中框。国王权杖以身体接触命中，其特殊判定由游戏代码控制。挥砍动画使用原来的动作，实际命中距离以游戏判定为准。
-
-觉得哪把武器太离谱，或者哪一段连招没打远，欢迎在工坊留言时带上武器名。
+哪段连招还是手短，或者鞭子抽得太远，欢迎在工坊留言报武器名和第几击。
 
 ## English
 
-**Tired of the same loadout?** I keep buying the same few weapons too. Give the melee stuff you usually skip twice the reach. Throw in triple attack speed if you want faster swings, or run All Legend and see what drops with an L.
+**Tired of the same loadout?** The gauntlets feel too short, the Broadsword takes forever, and there I am buying the same weapon again. Give the stuff you skip more reach, throw in faster swings, or take an L drop through a biome with All Legend.
 
-1. [Melee Range ×2](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3#melee-range-x2). Start here. Give the gauntlets another shot from a step back.
-2. [Melee Range ×2 + Triple Attack Speed](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3#melee-range-x2-attack-speed-x3). Want faster swings too? Switch to the combined version and see if you can finish a Broadsword combo now.
-3. Still want more? Add [All Legend](https://github.com/alwinlin23/dead-cells-all-legend) (Workshop v0.3.0) alongside the combined version. See what that weapon you always recycle does with its legendary affix.
+1. [Attack Range ×2](#melee-range-x2). Take a step back and give those gauntlets another shot.
+2. [Attack Range ×2 + Triple Attack Speed](#melee-range-x2-attack-speed-x3). Got enough reach? Try getting a full Broadsword combo off this time.
+3. [Attack Range ×3](#attack-range-x3). Want to stand even farther back? See what the Electric Whip can catch from there.
+4. [Attack Range ×3 + Triple Attack Speed](#attack-range-x3-attack-speed-x3). Pick this one if you want the longest reach and faster swings.
+5. Pick one range mod and add [All Legend](https://github.com/alwinlin23/dead-cells-all-legend) (Workshop v0.3.0). Give an L drop you'd usually recycle a whole biome first.
 
-Every hit in a melee combo reaches twice as far. Pick up a spear and see how much of a gap you can poke across. Seismic Strike's ground wave and Snake Fangs' target search reach farther too.
+All four versions scale melee hitboxes and standard swing effects. Valmont's Whip gets a bigger tip-hit area, Tentacle reaches farther, and the Morning Star's chain gets longer. Electric Whip can find targets and chain farther. Lightning Bolt, Flamethrower and Ice Blast get more direct reach too.
 
-### How to use it
+Death's Scythe has a separate finisher effect. The King's Scepter checks body contact. Supports Dead Cells Update 35.9, tested on macOS Steam build `23762174`.
 
-1. Subscribe to the version you want on Steam Workshop.
-2. Turn on the mod interface in Gameplay options.
-3. Start a new Normal Mode run and select one of the two melee versions.
+Turn on the mod interface in Gameplay options, start a new Normal Mode run, and select one range mod. The two combined versions already include the Triple Attack Speed timings. Add All Legend Workshop v0.3.0 in the same run to try legendary affixes. [Original Triple Attack Speed](https://steamcommunity.com/sharedfiles/filedetails/?id=2901261637)
 
-[Melee Range ×2](https://steamcommunity.com/sharedfiles/filedetails/?id=3849121971) · [Melee Range ×2 + Triple Attack Speed](https://steamcommunity.com/sharedfiles/filedetails/?id=3849154719)
-
-For Dead Cells Update 35.9. Melee hitbox geometry tested on macOS Steam build `23762174`. The King's Scepter uses a body-contact check defined in the game code. Swing animations use the original moves.
-
-If a swing feels over the top or still seems short, drop the weapon name in the Workshop comments.
+If a whip feels ridiculous or a swing still feels short, drop the weapon name and combo hit in the Workshop comments.
 
 <a name="melee-range-x2"></a>
 
-## 近战范围 ×2 / Melee Range ×2
+## 攻击范围 ×2 / Attack Range ×2
 
-[范围版 Steam 工坊 / Range-only version on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849121971)
+[Steam 创意工坊 / Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849121971) · [GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x2.zip)
 
 <a name="melee-range-x2-attack-speed-x3"></a>
 
-## 三倍攻速兼容 / Triple Attack Speed compatibility
+## 攻击范围 ×2 + 三倍攻速 / Attack Range ×2 + Triple Attack Speed
 
-[合并版 Steam 工坊 / Combined version on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849154719)
+[Steam 创意工坊 / Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849154719) · [GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x2-attack-speed-x3.zip)
 
+<a name="attack-range-x3"></a>
 
-做完范围版，我想和「三倍攻速」一起玩，开新局才发现游戏会报冲突。两个 Mod 都改到了武器表里的 76 行。命中框和出手、收招时间是不同字段，游戏判冲突看的是整行。于是我把两边的改动装进一份包，勾一次就能打得又快又远。[三倍攻速原作 · Steam 工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=2901261637)
+## 攻击范围 ×3 / Attack Range ×3
 
-After making the range mod, I tried running it with Triple Attack Speed and the game flagged a conflict. Both mods edit 76 of the same weapon rows. Hitboxes and attack timings are different fields, but Dead Cells checks for conflicts across the whole row. The combined version packs both effects into a single item. [Original Triple Attack Speed on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2901261637)
+[GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x3.zip)
 
-如果想自己构建合并包，先让 Steam 下载「三倍攻速」原版。脚本读取本机的攻速数据，再把近战命中范围翻倍。
+<a name="attack-range-x3-attack-speed-x3"></a>
 
-To build your own combined pack, let Steam download the original Triple Attack Speed mod first. The builder reads the installed speed data and doubles melee reach on top.
+## 攻击范围 ×3 + 三倍攻速 / Attack Range ×3 + Triple Attack Speed
+
+[GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x3-attack-speed-x3.zip)
+
+## 构建和测试 / Build and test locally
+
+Python 3.9+。脚本读取本机游戏 CastleDB，生成每个版本的 `res.pak` 和 SteamCMD 上传清单 `workshop.vdf`。带攻速的版本需要先订阅并下载「三倍攻速」原作，脚本把距离、特效和时间合在同一行。游戏按整行加载 Mod，所以同局只开一档。
+
+The builder reads CastleDB from a local Steam installation. Each variant has its own `res.pak` and `workshop.vdf`. Subscribe to the original Triple Attack Speed mod before building a combined version. The builder puts reach, effects and timings in the same row because the game loads overrides by row.
+
+| 版本 / Variant | 构建 / Build | 输出 / Output |
+|---|---|---|
+| ×2 | `python3 build_workshop.py --range 2` | `dist/workshop` |
+| ×2 + Speed ×3 | `python3 build_workshop.py --range 2 --with-triple-speed` | `dist/compatibility` |
+| ×3 | `python3 build_workshop.py --range 3` | `dist/range-x3` |
+| ×3 + Speed ×3 | `python3 build_workshop.py --range 3 --with-triple-speed` | `dist/range-x3-speed-x3` |
 
 ```bash
-python3 build_workshop.py --with-triple-speed
-python3 tests/check_engine.py --with-triple-speed --pak dist/compatibility/content/res.pak
-```
-
-合并包在 `dist/compatibility/content`。如果攻速包在另一个 Steam 库，两个命令都可以用 `--speed-pak "/path/to/2901261637/res.pak"` 指定文件，替代 `--with-triple-speed`。
-
-The combined pack is in `dist/compatibility/content`. If your subscribed mod is in a different Steam library, use `--speed-pak "/path/to/2901261637/res.pak"` in both commands in place of `--with-triple-speed`.
-
-## 本地构建和测试 / Local build and tests
-
-Python 3.9+。构建脚本从本机的 `res.pak` 读取 CastleDB，只打包近战连招和部分近战特效的覆盖行。`weapon` 表用装备 ID 合并各段连招。长方形命中框缩放长宽，圆形命中框缩放直径，并按角色原点缩放偏移量。源码仓库只包含构建和测试所需文件。
-
-The builder reads CastleDB from a local installation and packs the edited melee rows. Weapon rows are keyed by item ID. Rectangles scale in both dimensions, circles scale by diameter, and each hitbox offset scales from the player's origin.
-
-```bash
-python3 build_workshop.py
 python3 -m unittest discover -s tests -v
-python3 tests/check_engine.py --pak dist/workshop/content/res.pak
+python3 tests/check_engine.py --range 2 --pak dist/workshop/content/res.pak
+python3 tests/check_engine.py --range 2 --with-triple-speed --pak dist/compatibility/content/res.pak
+python3 tests/check_engine.py --range 3 --pak dist/range-x3/content/res.pak
+python3 tests/check_engine.py --range 3 --with-triple-speed --pak dist/range-x3-speed-x3/content/res.pak
 ```
 
-游戏不在默认 Steam 库时，给构建和引擎测试命令加 `--game-dir "/path/to/Dead Cells"`。引擎测试需要上述 macOS 构建，对照原版与工坊包加载后的命中框，在临时目录运行。
+游戏目录可用 `--game-dir` 指定，原攻速包可用 `--speed-pak` 指定。引擎检查在临时目录加载原版及工坊包，对照命中框与数据合并结果。
 
-Use `--game-dir "/path/to/Dead Cells"` if the game is in a different library. The engine test requires the macOS build above. It compares vanilla and modded hitbox geometry in a temporary directory.
-
-SteamCMD 上传清单 / SteamCMD upload manifest `dist/workshop/workshop.vdf`.
+Use `--game-dir` for a different Steam library or `--speed-pak` to point to the original speed mod's archive. The native check compares stock hitboxes and Workshop row merges in a temporary directory.

@@ -62,13 +62,16 @@ class RangeDataTest(unittest.TestCase):
         self.assertIn(b"\x10SismicBlade.json\x00", pak[:header_size])
         self.assertNotIn(b"FastBow", pak)
 
-    def test_combined_pack_keeps_speed_rows_and_scales_only_melee_distance(self):
+    def test_combined_pack_keeps_speed_rows_and_scales_melee_distance_and_swing(self):
         sword = with_index({"item": "SismicBlade", "strikeChain": [
             {**strike(3, 0, 0, 0.3, -0.5, range=9, speed=0.4),
-             "charge": 0.1, "animSpd": 2, "hitFrame": 4, "lockCtrlAfter": 0.04},
+             "charge": 0.1, "animSpd": 2, "hitFrame": 4, "lockCtrlAfter": 0.04,
+             "fxId": "fastSwing",
+             "fxProps": {"fxScale": [1.2, 0.75], "fxOffset": [5, -10], "fxStartFrame": 2}},
         ]}, 0)
         bow = with_index({"item": "FastBow", "strikeChain": [
-            {**strike(4, 2, 1, range=7), "charge": 0.1},
+            {**strike(4, 2, 1, range=7), "charge": 0.1, "fxId": "arrow",
+             "fxProps": {"fxScale": [1, 1]}},
         ]}, 2)
         bow_item = with_index({"id": "FastBow", "group": 1, "props": {"range": 8},
                                "commonProps": {"reloadTime": 0.2}}, 2, 1, "Ranged")
@@ -89,12 +92,65 @@ class RangeDataTest(unittest.TestCase):
         self.assertEqual(swing["area"], {"width": 6, "height": 0, "shape": 0,
                                          "offsetCaseX": 0.6, "offsetCaseY": -1})
         self.assertEqual(swing["props"], {"range": 18, "speed": 0.4})
-        for field in ("charge", "animSpd", "hitFrame", "lockCtrlAfter"):
+        self.assertEqual(swing["fxProps"], {"fxScale": [2.4, 1.5], "fxOffset": [10, -20], "fxStartFrame": 2})
+        for field in ("charge", "animSpd", "hitFrame", "lockCtrlAfter", "fxId"):
             self.assertEqual(swing[field], sword["strikeChain"][0][field])
         self.assertEqual(combined["weapon"]["FastBow"], bow)
         self.assertEqual(combined["item"]["FastBow"], bow_item)
         self.assertIn("SnakeFang", combined["weapon"])
         self.assertEqual(sword["strikeChain"][0]["area"]["width"], 3)
+        self.assertEqual(sword["strikeChain"][0]["fxProps"]["fxScale"], [1.2, 0.75])
+
+    def test_swing_scaling_requires_a_hitbox_and_an_effect(self):
+        strikes = self.game["weapon"]["lines"][0]["strikeChain"]
+        strikes[0]["fxId"] = "swing"
+        strikes[0]["fxProps"] = {"fxInnerColor": 123}
+        strikes[2]["fxId"] = "specialMove"
+        strikes.append({**strike(3, 0, 0), "fxId": "swing"})
+        scaled = changes(self.game)["weapon"]["SismicBlade"]["strikeChain"]
+
+        self.assertEqual(scaled[0]["fxProps"], {"fxInnerColor": 123, "fxScale": [2, 2]})
+        self.assertNotIn("fxProps", scaled[1])
+        self.assertEqual(scaled[2], strikes[2])
+        self.assertEqual(scaled[3]["fxProps"], {"fxScale": [2, 2]})
+
+    def test_whips_scale_by_variant_without_changing_projectile_rows(self):
+        self.game["item"]["lines"].extend([
+            {"id": "Whip", "group": 0, "props": {}},
+            {"id": "LightningWhip", "group": 1, "props": {"range": 2, "count": 10}},
+            {"id": "TentacleWhip", "group": 0, "props": {}},
+        ])
+        self.game["weapon"]["lines"].extend([
+            {"item": "Whip", "strikeChain": [{**strike(6, 3, 1, y=-0.7, range=0.3), "fxId": "whip"}]},
+            {"item": "LightningWhip", "strikeChain": [strike(6, 3, 1, range=6)]},
+            {"item": "TentacleWhip", "strikeChain": [strike(0, 0, 1, range=10, speed=4)]},
+        ])
+        for multiplier in (2, 3):
+            with self.subTest(multiplier=multiplier):
+                rows = changes(self.game, multiplier)
+                weapons = rows["weapon"]
+                whip, = weapons["Whip"]["strikeChain"]
+                electric, = weapons["LightningWhip"]["strikeChain"]
+                tentacle, = weapons["TentacleWhip"]["strikeChain"]
+                self.assertEqual(whip["area"]["width"], 6 * multiplier)
+                self.assertEqual(whip["fxProps"]["fxScale"], [multiplier, multiplier])
+                self.assertAlmostEqual(whip["props"]["range"], 0.3 * multiplier)
+                self.assertEqual(electric["props"]["range"] + 3, 9 * multiplier)
+                electric_props = rows["item"]["LightningWhip"]["props"]
+                self.assertEqual(electric_props["range"] + 3, 5 * multiplier)
+                self.assertEqual(electric_props["count"], 10)
+                self.assertEqual(tentacle["props"], {"range": 10 * multiplier, "speed": 4})
+                self.assertNotIn("FastBow", weapons)
+
+        speed_row = with_index({"item": "Whip", "strikeChain": [
+            {**strike(6, 3, 1, y=-0.7, range=0.3), "fxId": "whip",
+             "charge": 0.1, "fxProps": {"fxOffset": [5, -2]}},
+        ]}, len(self.game["weapon"]["lines"]) - 3)
+        combined = combine_speed_and_range(self.game, {"weapon": {"Whip": speed_row}}, 3)
+        whip, = combined["weapon"]["Whip"]["strikeChain"]
+        self.assertEqual(whip["area"]["width"], 18)
+        self.assertEqual(whip["fxProps"], {"fxOffset": [15, -6], "fxScale": [3, 3]})
+        self.assertEqual(whip["charge"], 0.1)
 
     def test_read_stock_pak_and_reject_corrupt_checksum(self):
         payload = b'{"sheets": []}'

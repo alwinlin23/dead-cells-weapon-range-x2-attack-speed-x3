@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Melee Weapon Range ×2 Steam Workshop upload directory."""
+"""Build a Dead Cells attack-range package for Steam Workshop."""
 
 import argparse
 import json
@@ -15,66 +15,110 @@ from range_data import (
 
 
 ROOT = Path(__file__).resolve().parent
-TITLE = "Melee Weapon Range ×2 | 近战武器攻击范围×2"
-COMBINED_TITLE = "Melee Range ×2 + Triple Attack Speed | 近战范围×2 + 三倍攻速"
-RANGE_ITEM_ID = "3849121971"
-COMBINED_ITEM_ID = "3849154719"
 REPO_URL = "https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3"
 WORKSHOP_URL = "https://steamcommunity.com/sharedfiles/filedetails/?id="
-ALL_LEGEND_URL = WORKSHOP_URL + "3848574574"
-DESCRIPTION = f"""[h2]简体中文[/h2]
+ALL_LEGEND_ID = "3848574574"
+VARIANT_DIRS = {
+    (2, False): "workshop",
+    (2, True): "compatibility",
+    (3, False): "range-x3",
+    (3, True): "range-x3-speed-x3",
+}
+WORKSHOP_IDS = {
+    (2, False): "3849121971",
+    (2, True): "3849154719",
+    (3, False): "0",
+    (3, True): "0",
+}
+VARIANT_ANCHORS = {
+    (2, False): "melee-range-x2",
+    (2, True): "melee-range-x2-attack-speed-x3",
+    (3, False): "attack-range-x3",
+    (3, True): "attack-range-x3-attack-speed-x3",
+}
+PREVIEWS = {
+    (2, False): "workshop-preview.png",
+    (2, True): "compatibility-preview.png",
+    (3, False): "range-x3-preview.png",
+    (3, True): "range-x3-speed-x3-preview.png",
+}
 
-[b]同一套装备玩腻了？[/b] 我进商店也总买那几把。平时嫌手短的武器，这回让它打两倍远，或者连攻速也提到三倍。想试试传奇词条，就开 All Legend，捡把带 L 的打一关。
+
+def titles(multiplier, with_speed):
+    zh = f"攻击范围 ×{multiplier}"
+    en = f"Attack Range ×{multiplier}"
+    if with_speed:
+        zh += " + 三倍攻速"
+        en += " + Triple Attack Speed"
+    return zh, en
+
+
+def workshop_link(item_id, label, fallback=None):
+    url = f"{WORKSHOP_URL}{item_id}" if item_id != "0" else fallback
+    return f"[url={url}]{label}[/url]" if url else label
+
+
+def description(multiplier, with_speed):
+    zh, en = titles(multiplier, with_speed)
+    labels = [titles(*variant) for variant in VARIANT_DIRS]
+    labels.append(("All Legend · 全武器传奇", "All Legend"))
+    destinations = [(WORKSHOP_IDS[variant], f"{REPO_URL}#{VARIANT_ANCHORS[variant]}") for variant in VARIANT_DIRS]
+    destinations.append((ALL_LEGEND_ID, None))
+    links_zh = [workshop_link(item_id, label[0], url) for (item_id, url), label in zip(destinations, labels)]
+    links_en = [workshop_link(item_id, label[1], url) for (item_id, url), label in zip(destinations, labels)]
+    speed_zh = speed_en = ""
+    if with_speed:
+        speed_zh = f"\n\n攻速参数来自{workshop_link(TRIPLE_SPEED_ID, '「三倍攻速」原作')}。"
+        speed_en = f"\n\nAttack timings come from the {workshop_link(TRIPLE_SPEED_ID, 'original Triple Attack Speed mod')}."
+    return f"""[h2]简体中文[/h2]
+
+[b]同一套装备玩腻了？[/b] 指虎嫌手短，重剑嫌出手慢，最后又买回那把老熟人。先把手伸长一点，想打快了就加攻速，想看看平时回收的装备带 L 是什么样，就开 All Legend 打一关。
 
 [olist]
-[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]近战攻击距离 ×2[/url]。先试这档。嫌指虎手短的话，退一步再出拳。
-[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]近战攻击距离 ×2 + 三倍攻速[/url]。范围够了还嫌慢，就换合并版。把以前嫌起手慢的那把大剑捡回来，打一整套试试。
-[*]还不够爽？开着合并版再加 [url={ALL_LEGEND_URL}]All Legend · 全武器传奇[/url]（工坊 v0.3.0）。看看那把你老回收的武器，带了传奇词条好不好用。
+[*]{links_zh[0]}。先退半步，再试试那副指虎。
+[*]{links_zh[1]}。距离够了还嫌慢，就捡把重剑打一整套。
+[*]{links_zh[2]}。还想打得更远，换电鞭试试能从哪儿勾到怪。
+[*]{links_zh[3]}。想站得远也想出手快，就开这档。
+[*]挑一档范围，再加 {links_zh[4]}（工坊 v0.3.0）。刷到带 L 的冷门武器，带它打一关再决定回不回收。
 [/olist]
 
-近战连招每一段的命中范围都翻倍了。拿长矛试试隔多远还能戳到怪。震地之刃的地面冲击波和蛇牙的索敌距离也会变长。
+[h3]{zh}[/h3]
 
-[h3]为什么有两个版本？[/h3]
+近战命中框和常规刀光一起放大到 {multiplier} 倍。瓦尔蒙特的长鞭连鞭梢判定也一起放大，触手能甩得更远，晨星鞭的链子跟着变长。电鞭能从更远的地方索敌和连锁，闪电、火焰喷射和冰霜爆破的直接命中范围也拉远了。
 
-做完范围版，我想和「三倍攻速」一起玩，开新局才发现游戏会报冲突。两个 Mod 都改到了武器表里的 76 行。命中框和出手、收招时间是不同字段，游戏判冲突看的是整行。于是我把两边的改动装进一份包，勾一次就能打得又快又远。
+死神镰刀第四击的专属刀光按原版尺寸绘制。国王权杖走身体接触判定。{speed_zh}
 
-攻速改动来自 [url={WORKSHOP_URL}{TRIPLE_SPEED_ID}]三倍攻速原作[/url]。
+[h3]怎么开[/h3]
 
-[h3]怎么用[/h3]
+在「选项 → 玩法」打开 Mod 界面，开一局新的普通模式，从四档攻击范围里选一个。想试传奇词条，就在同一局叠加 All Legend v0.3.0。
 
-订阅你要玩的版本，在「选项 → 玩法」打开 Mod 界面。开一局普通模式，从两个近战版本中选一个勾上。
-
-适用于《死亡细胞》Update {GAME_UPDATE}。国王权杖以身体接触命中，工坊版无法调整这段判定。
-
-觉得哪把武器太离谱，或者发现哪一段连招没打远，欢迎在留言区报一下武器名。
+适用于《死亡细胞》Update {GAME_UPDATE}。哪把鞭子抽得太远，或者哪段连招还是手短，在留言区报下武器名和第几击就行。
 
 [url={REPO_URL}]GitHub 源码、构建和测试[/url]
 
 [h2]English[/h2]
 
-[b]Tired of the same loadout?[/b] I keep buying the same few weapons too. Give the melee stuff you usually skip twice the reach. Throw in triple attack speed if you want faster swings, or run All Legend and see what drops with an L.
+[b]Tired of the same loadout?[/b] The gauntlets feel too short, the Broadsword takes forever, and there I am buying the same weapon again. Give the stuff you skip more reach, throw in faster swings, or take an L drop through a biome with All Legend.
 
 [olist]
-[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]Melee Range ×2[/url]. Start here. Give the gauntlets another shot from a step back.
-[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]Melee Range ×2 + Triple Attack Speed[/url]. Want faster swings too? Switch to the combined version and see if you can finish a Broadsword combo now.
-[*]Still want more? Add [url={ALL_LEGEND_URL}]All Legend[/url] (Workshop v0.3.0) alongside the combined version. See what that weapon you always recycle does with its legendary affix.
+[*]{links_en[0]}. Take a step back and give those gauntlets another shot.
+[*]{links_en[1]}. Got enough reach? Try getting a full Broadsword combo off this time.
+[*]{links_en[2]}. Want to stand even farther back? See what the Electric Whip can catch from there.
+[*]{links_en[3]}. Pick this one if you want the longest reach and faster swings.
+[*]Pick one range mod and add {links_en[4]} (Workshop v0.3.0). Give an L drop you'd usually recycle a whole biome first.
 [/olist]
 
-Every hit in a melee combo reaches twice as far. Pick up a spear and see how much of a gap you can poke across. Seismic Strike's ground wave and Snake Fangs' target search reach farther too.
+[h3]{en}[/h3]
 
-[h3]Why are there two versions?[/h3]
+Melee hitboxes and standard swing effects are {multiplier} times their usual size. Valmont's Whip gets a bigger tip-hit area, Tentacle reaches farther, and the Morning Star's chain gets longer. Electric Whip can find targets and chain farther. Lightning Bolt, Flamethrower and Ice Blast get more direct reach too.
 
-After making the range mod, I tried running it with Triple Attack Speed and the game flagged a conflict. Both mods edit 76 of the same weapon rows. Hitboxes and attack timings are different fields, but Dead Cells checks for conflicts across the whole row. I put both changes in one pack so one tick in the mod menu gives you both effects.
-
-Attack timings come from the [url={WORKSHOP_URL}{TRIPLE_SPEED_ID}]original Triple Attack Speed mod[/url].
+Death's Scythe uses the original effect size for its finisher. The King's Scepter checks body contact.{speed_en}
 
 [h3]How to use it[/h3]
 
-Subscribe to the version you want, enable the mod menu in Gameplay options, then select one of the two melee versions when you start a new Normal Mode run.
+Turn on the mod interface in Gameplay options. Start a new Normal Mode run and pick one of the four range mods. Add All Legend v0.3.0 in the same run to try legendary affixes.
 
-Supports Dead Cells Update {GAME_UPDATE}. The Workshop build cannot extend the King's Scepter's body-contact hit detection.
-
-If a swing feels over the top or still seems short, drop the weapon name in the comments.
+For Dead Cells Update {GAME_UPDATE}. If a whip feels ridiculous or a swing still feels short, drop the weapon name and combo hit in the comments.
 
 [url={REPO_URL}]Source, build and tests on GitHub[/url]"""
 
@@ -92,26 +136,32 @@ def published_id(manifest):
     return "0"
 
 
-def build(game_dir, output, item_id=None, *, speed_pak=None):
+def build(game_dir, output, item_id=None, *, speed_pak=None, multiplier=2):
     manifest = output / "workshop.vdf"
     item_id = item_id if item_id is not None else published_id(manifest)
-    if speed_pak is not None and item_id in (RANGE_ITEM_ID, TRIPLE_SPEED_ID):
-        raise ValueError("Build the combined package in a separate upload directory.")
-    preview = ROOT / ("compatibility-preview.png" if speed_pak is not None else "workshop-preview.png")
+    with_speed = speed_pak is not None
+    variant = (multiplier, with_speed)
+    other_mods = {TRIPLE_SPEED_ID, ALL_LEGEND_ID} | {
+        value for key, value in WORKSHOP_IDS.items() if key != variant and value != "0"
+    }
+    if item_id in other_mods:
+        raise ValueError("This Workshop item ID belongs to a different mod variant.")
+    preview = ROOT / PREVIEWS[variant]
     if not preview.is_file():
         raise FileNotFoundError(preview)
 
     sheets = load_sheets(read_castledb(game_dir))
-    title = TITLE
-    note = "v1.0.0 — Double data-driven melee reach / 近战数据判定范围翻倍"
-    if speed_pak is None:
-        overrides = changes(sheets)
+    if with_speed:
+        overrides = combine_speed_and_range(sheets, read_speed_rows(speed_pak), multiplier)
     else:
-        overrides = combine_speed_and_range(sheets, read_speed_rows(speed_pak))
-        title = COMBINED_TITLE
-        note = "Combine melee range and triple attack speed / 合并近战范围和三倍攻速"
+        overrides = changes(sheets, multiplier)
     if not overrides.get("weapon"):
-        raise ValueError("The installed database has no melee hitboxes to patch.")
+        raise ValueError("The installed database has no supported weapons to patch.")
+    zh, en = titles(*variant)
+    title = f"{en} | {zh}"
+    summary = description(*variant)
+    if len(summary.encode("utf-8")) >= 8000:
+        raise ValueError("The Workshop description exceeds Steam's UTF-8 size limit.")
     pak = pack_rows(overrides)
 
     content = output / "content"
@@ -130,8 +180,8 @@ def build(game_dir, output, item_id=None, *, speed_pak=None):
         "previewfile": str(preview),
         "visibility": "0",
         "title": title,
-        "description": DESCRIPTION,
-        "changenote": note,
+        "description": summary,
+        "changenote": f"{en} with scaled swings and whips / {zh}，同步放大刀光和鞭类范围",
     }
     lines = [f"\t{vdf_string(key)}\t{vdf_string(value)}" for key, value in fields.items()]
     manifest.write_text("\n".join(['"workshopitem"', "{", *lines, "}", ""]), encoding="utf-8")
@@ -141,6 +191,7 @@ def build(game_dir, output, item_id=None, *, speed_pak=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-dir", type=Path, default=DEFAULT_GAME, help=f"Steam game folder, tested on build {BUILD_ID}")
+    parser.add_argument("--range", type=int, choices=(2, 3), default=2, dest="multiplier")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--published-id", help="Existing Steam Workshop item ID")
     speed = parser.add_mutually_exclusive_group()
@@ -149,15 +200,18 @@ def main():
     args = parser.parse_args()
     if args.published_id is not None and re.fullmatch(r"[1-9][0-9]*", args.published_id) is None:
         parser.error("--published-id must be a positive Steam Workshop item ID")
+
     game_dir = args.game_dir.expanduser()
     speed_pak = installed_speed_pak(game_dir) if args.with_triple_speed else args.speed_pak
-    output = args.output or ROOT / "dist" / ("compatibility" if speed_pak else "workshop")
+    output = args.output or ROOT / "dist" / VARIANT_DIRS[args.multiplier, speed_pak is not None]
     try:
         if speed_pak is not None:
             speed_pak = speed_pak.expanduser()
             if not speed_pak.is_file():
                 raise ValueError(f"Subscribe to Triple Attack Speed or supply its res.pak with --speed-pak: {speed_pak}")
-        manifest, counts = build(game_dir, output.expanduser(), args.published_id, speed_pak=speed_pak)
+        manifest, counts = build(
+            game_dir, output.expanduser(), args.published_id, speed_pak=speed_pak, multiplier=args.multiplier,
+        )
     except (OSError, ValueError, KeyError, struct.error) as error:
         parser.exit(1, f"Build failed: {error}\n")
     print(f"{manifest}\n{counts}")

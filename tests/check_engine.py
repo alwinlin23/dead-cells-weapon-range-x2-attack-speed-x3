@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from range_data import (
-    BUILD_ID, DEFAULT_GAME, changes, combine_speed_and_range, installed_speed_pak,
+    BUILD_ID, DEFAULT_GAME, changes, combine_speed_and_range, in_range_scope, installed_speed_pak,
     load_sheets, pack_rows, read_castledb, read_speed_rows,
 )
 
@@ -174,6 +174,19 @@ def geometry(area, factor):
     ))
 
 
+def same_json(actual, expected):
+    # CastleDB reserializes decimal floats such as 2.7 * 3 as 8.1.
+    if isinstance(expected, float) and type(actual) in (float, int):
+        return math.isclose(actual, expected, abs_tol=1e-12, rel_tol=1e-12)
+    if isinstance(expected, dict):
+        return (isinstance(actual, dict) and actual.keys() == expected.keys()
+                and all(same_json(actual[key], value) for key, value in expected.items()))
+    if isinstance(expected, list):
+        return (isinstance(actual, list) and len(actual) == len(expected)
+                and all(same_json(a, b) for a, b in zip(actual, expected)))
+    return actual == expected
+
+
 def run(game, root, raw, boot, candidate, weapons, overrides, enabled):
     root.mkdir()
     (root / "logs").mkdir()
@@ -211,7 +224,7 @@ def run(game, root, raw, boot, candidate, weapons, overrides, enabled):
             rows = {row[key]: row for row in merged[table]["lines"] if key in row}
             for name, row in overrides.get(table, {}).items():
                 for field, value in row.items():
-                    if not field.startswith("__") and rows[name].get(field) != value:
+                    if not field.startswith("__") and not same_json(rows[name].get(field), value):
                         raise ValueError(f"Workshop merge changed {table}/{name}/{field} unexpectedly")
 
     return len(expected), sum(len(values) // 4 for values in expected.values())
@@ -220,6 +233,7 @@ def run(game, root, raw, boot, candidate, weapons, overrides, enabled):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-dir", type=Path, default=DEFAULT_GAME)
+    parser.add_argument("--range", type=int, choices=(2, 3), default=2, dest="multiplier")
     parser.add_argument("--pak", type=Path)
     speed = parser.add_mutually_exclusive_group()
     speed.add_argument("--with-triple-speed", action="store_true")
@@ -233,19 +247,22 @@ def main():
             raise ValueError(f"Expected macOS Steam build {BUILD_ID}.")
         raw = read_castledb(game)
         sheets = load_sheets(raw)
-        overrides = changes(sheets)
+        overrides = changes(sheets, args.multiplier)
         if speed_pak is not None:
             speed_pak = speed_pak.expanduser()
             speed_rows = read_speed_rows(speed_pak)
-            overrides = combine_speed_and_range(sheets, speed_rows)
+            overrides = combine_speed_and_range(sheets, speed_rows, args.multiplier)
         candidate = args.pak.read_bytes() if args.pak else pack_rows(overrides)
         groups = sheets["item"]["props"]["separatorTitles"]
-        melee = {row["id"] for row in sheets["item"]["lines"] if groups[row["group"]] == "Melee"}
+        affected = {
+            row["id"] for row in sheets["item"]["lines"]
+            if in_range_scope(row["id"], groups[row["group"]])
+        }
         weapons = [
             (row["item"], {i: strike["area"] for i, strike in enumerate(row["strikeChain"])
-                           if strike["area"]["width"] > 0}, 2 if row["item"] in melee else 1)
+                           if strike["area"]["width"] > 0}, args.multiplier if row["item"] in affected else 1)
             for row in sheets["weapon"]["lines"]
-            if row["item"] in melee or row["item"] in {"AlucardShield", "ThrowingCards"}
+            if row["item"] in affected or row["item"] in {"AlucardShield", "ThrowingCards"}
         ]
         with TemporaryDirectory(prefix="melee-range-test-") as work:
             root = Path(work)
@@ -257,8 +274,8 @@ def main():
                 speed_weapons = [(item, strikes, 1) for item, strikes, _ in weapons]
                 run(game, speed_only, raw, boot, speed_pak.read_bytes(), speed_weapons, speed_rows, True)
                 merged_speed = load_sheets((speed_only / "merged.json").read_bytes())
-                # Keep every field from the speed-only result except the scaled distances.
-                for table, rows in changes(merged_speed).items():
+                # Apply the range and swing effects to the rows loaded by the engine.
+                for table, rows in changes(merged_speed, args.multiplier).items():
                     overrides[table].update(rows)
                 print("speed-only: hitboxes and all subscribed weapon/item overrides passed")
             count, strikes = run(game, root / "workshop", raw, boot, candidate, weapons, overrides, True)

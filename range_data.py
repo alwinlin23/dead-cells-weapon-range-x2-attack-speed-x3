@@ -13,9 +13,14 @@ GAME_UPDATE = "35.9"
 DEFAULT_GAME = Path.home() / "Library/Application Support/Steam/steamapps/common/Dead Cells"
 TRIPLE_SPEED_ID = "2901261637"
 
+# CDB groups these weapons under Ranged. They hit directly with an area or by
+# targeting an enemy in reach. Projectile travel is controlled separately.
+DIRECT_RANGED = {"LightningWhip", "Lightning", "FlameThrower", "Freeze"}
+
 # The same generic field names are used for crit conditions, angles and timing.
 # Only include fields that the corresponding weapon reads as a spatial distance.
 ITEM_DISTANCES = {
+    "LightningWhip": ("range",),
     "SnakeFang": ("range", "width"),
     "Starfury": ("range",),
     "TickScytheLeft": ("distance",),
@@ -26,10 +31,20 @@ ITEM_DISTANCES = {
 STRIKE_DISTANCES = {
     "Burner": ("range",),
     "ExplosiveCrossBowOffHand": ("range",),
+    "LightningWhip": ("range",),
     "SismicBlade": ("range",),
     "TentacleWhip": ("range",),
+    "Whip": ("range",),
     "WiggleWhip": ("range",),
 }
+
+# LightningWhip.getNextTarget adds three cells to the radius for the first
+# target and every jump. Scale the full search radius, then subtract that bonus.
+LIGHTNING_SEARCH_BONUS = 3
+
+
+def in_range_scope(item, group):
+    return group == "Melee" or item in DIRECT_RANGED
 
 
 def read_castledb(game_dir):
@@ -119,8 +134,8 @@ def read_speed_rows(path):
     return rows
 
 
-def combine_speed_and_range(sheets, speed_rows):
-    """Scale distances in the speed-adjusted rows before writing one PAK."""
+def combine_speed_and_range(sheets, speed_rows, multiplier=2):
+    """Scale reach and attack effects in the speed-adjusted rows."""
     effective = sheets.copy()
     for table, overrides in speed_rows.items():
         sheet = sheets[table]
@@ -133,24 +148,24 @@ def combine_speed_and_range(sheets, speed_rows):
 
     # Both changes must share a single row when they affect the same weapon.
     combined = {table: rows.copy() for table, rows in speed_rows.items()}
-    for table, rows in changes(effective).items():
+    for table, rows in changes(effective, multiplier).items():
         combined.setdefault(table, {}).update(rows)
     return combined
 
 
-def scale_fields(row, fields):
+def scale_fields(row, fields, multiplier, bonus=0):
     for key in fields:
         if key in row:
-            row[key] *= 2
+            row[key] = (row[key] + bonus) * multiplier - bonus
 
 
-def changes(sheets):
+def changes(sheets, multiplier=2):
     """Return changed rows, with their CastleDB merge metadata."""
     item_sheet = sheets["item"]
     groups = item_sheet["props"]["separatorTitles"]
     items = {
         row["id"]: (index, row) for index, row in enumerate(item_sheet["lines"])
-        if groups[row["group"]] == "Melee"
+        if in_range_scope(row["id"], groups[row["group"]])
     }
     output = {"weapon": {}, "item": {}}
 
@@ -159,15 +174,23 @@ def changes(sheets):
         if item not in items:
             continue
         row = deepcopy(original)
+        bonus = LIGHTNING_SEARCH_BONUS if item == "LightningWhip" else 0
         for strike in row["strikeChain"]:
             area = strike["area"]
             if area["width"] > 0:
                 # The engine anchors areas at half their width plus offsetCaseX.
-                # Scaling the offset too doubles the reach from the facing origin.
-                scale_fields(area, ("width", "offsetCaseX", "offsetCaseY"))
+                # Scale the offset from the facing origin by the same factor.
+                scale_fields(area, ("width", "offsetCaseX", "offsetCaseY"), multiplier)
                 if area["shape"] == 1:  # Rectangle. A circle takes its size from width.
-                    scale_fields(area, ("height",))
-            scale_fields(strike["props"], STRIKE_DISTANCES.get(item, ()))
+                    scale_fields(area, ("height",), multiplier)
+                if strike.get("fxId"):
+                    # The renderer positions the swing sprite separately from the hitbox.
+                    fx = strike.get("fxProps") or {}
+                    fx["fxScale"] = [value * multiplier for value in (fx.get("fxScale") or (1, 1))]
+                    if fx.get("fxOffset") is not None:
+                        fx["fxOffset"] = [value * multiplier for value in fx["fxOffset"]]
+                    strike["fxProps"] = fx
+            scale_fields(strike["props"], STRIKE_DISTANCES.get(item, ()), multiplier, bonus)
         if row != original:
             # The ungrouped weapon sheet uses its item reference as the row key.
             output["weapon"][item] = with_index(row, index)
@@ -177,7 +200,8 @@ def changes(sheets):
             continue
         index, original = items[item]
         row = deepcopy(original)
-        scale_fields(row["props"], fields)
+        bonus = LIGHTNING_SEARCH_BONUS if item == "LightningWhip" else 0
+        scale_fields(row["props"], fields, multiplier, bonus)
         if row != original:
             output["item"][item] = with_index(row, index, row["group"], groups[row["group"]])
 

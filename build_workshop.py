@@ -24,28 +24,25 @@ WORKSHOP_URL = "https://steamcommunity.com/sharedfiles/filedetails/?id="
 ALL_LEGEND_URL = WORKSHOP_URL + "3848574574"
 DESCRIPTION = f"""[h2]简体中文[/h2]
 
-又拿回那套老装备了？换个攻击范围试试。
+[b]同一套装备玩腻了？[/b] 我进商店也总买那几把。平时嫌手短的武器，这回让它打两倍远，或者连攻速也提到三倍。想试试传奇词条，就开 All Legend，捡把带 L 的打一关。
 
-商店刷出指虎，嫌手短，看一眼就走。碰上用惯的那把，又顺手买了。我做这个 Mod 就是想看看，平时懒得捡的武器，打远一点会不会更顺手。
+[olist]
+[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]近战攻击距离 ×2[/url]。先试这档。嫌指虎手短的话，退一步再出拳。
+[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]近战攻击距离 ×2 + 三倍攻速[/url]。范围够了还嫌慢，就换合并版。把以前嫌起手慢的那把大剑捡回来，打一整套试试。
+[*]还不够爽？开着合并版再加 [url={ALL_LEGEND_URL}]All Legend · 全武器传奇[/url]（工坊 v0.3.0）。看看那把你老回收的武器，带了传奇词条好不好用。
+[/olist]
 
-近战连招每一段的命中范围都翻倍了。指虎可以站开一点打，拿长矛就试试隔多远还能戳到怪。下回掉了把平时会回收的武器，先带它过一张图。震地之刃的地面冲击波和蛇牙的索敌距离也会变长。
+近战连招每一段的命中范围都翻倍了。拿长矛试试隔多远还能戳到怪。震地之刃的地面冲击波和蛇牙的索敌距离也会变长。
 
 [h3]为什么有两个版本？[/h3]
 
 做完范围版，我想和「三倍攻速」一起玩，开新局才发现游戏会报冲突。两个 Mod 都改到了武器表里的 76 行。命中框和出手、收招时间是不同字段，游戏判冲突看的是整行。于是我把两边的改动装进一份包，勾一次就能打得又快又远。
 
-[list]
-[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]近战范围 ×2[/url]。只想把近战打远一点，选这份。
-[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]近战范围 ×2 + 三倍攻速[/url]。想同时加范围和攻速，选这份。
-[/list]
-
 攻速改动来自 [url={WORKSHOP_URL}{TRIPLE_SPEED_ID}]三倍攻速原作[/url]。
 
 [h3]怎么用[/h3]
 
-订阅你要玩的版本，在「选项 → 玩法」打开 Mod 界面。开一局普通模式，在列表里勾选你选的这一份。
-
-做 All Legend 也是这个想法。商店里那把一直没买过的剑，挂了个 L，说不定就想买下来砍两下。[url={ALL_LEGEND_URL}]试试 All Legend · 全武器传奇[/url]
+订阅你要玩的版本，在「选项 → 玩法」打开 Mod 界面。开一局普通模式，从两个近战版本中选一个勾上。
 
 适用于《死亡细胞》Update {GAME_UPDATE}。国王权杖以身体接触命中，工坊版无法调整这段判定。
 
@@ -55,28 +52,25 @@ DESCRIPTION = f"""[h2]简体中文[/h2]
 
 [h2]English[/h2]
 
-Back to the same old loadout? Try giving melee twice the reach.
+[b]Tired of the same loadout?[/b] I keep buying the same few weapons too. Give the melee stuff you usually skip twice the reach. Throw in triple attack speed if you want faster swings, or run All Legend and see what drops with an L.
 
-Gauntlets in the shop? Too short. Then I spot the weapon I always use and buy it again. I wanted to see if a bit more reach would get me to pick up something different.
+[olist]
+[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]Melee Range ×2[/url]. Start here. Give the gauntlets another shot from a step back.
+[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]Melee Range ×2 + Triple Attack Speed[/url]. Want faster swings too? Switch to the combined version and see if you can finish a Broadsword combo now.
+[*]Still want more? Add [url={ALL_LEGEND_URL}]All Legend[/url] (Workshop v0.3.0) alongside the combined version. See what that weapon you always recycle does with its legendary affix.
+[/olist]
 
-Each hit in a melee combo reaches twice as far. Try the gauntlets from a step back, or see how much of a gap you can poke across with a spear. Next time a weapon you'd usually recycle drops, take it through a biome first. Seismic Strike's ground wave and Snake Fangs' target search reach farther too.
+Every hit in a melee combo reaches twice as far. Pick up a spear and see how much of a gap you can poke across. Seismic Strike's ground wave and Snake Fangs' target search reach farther too.
 
 [h3]Why are there two versions?[/h3]
 
 After making the range mod, I tried running it with Triple Attack Speed and the game flagged a conflict. Both mods edit 76 of the same weapon rows. Hitboxes and attack timings are different fields, but Dead Cells checks for conflicts across the whole row. I put both changes in one pack so one tick in the mod menu gives you both effects.
 
-[list]
-[*][url={WORKSHOP_URL}{RANGE_ITEM_ID}]Melee Range ×2[/url]. Pick this if you just want more reach.
-[*][url={WORKSHOP_URL}{COMBINED_ITEM_ID}]Melee Range ×2 + Triple Attack Speed[/url]. Pick this for more reach and faster attacks.
-[/list]
-
 Attack timings come from the [url={WORKSHOP_URL}{TRIPLE_SPEED_ID}]original Triple Attack Speed mod[/url].
 
 [h3]How to use it[/h3]
 
-Subscribe to the version you want, enable the mod menu in Gameplay options, then select that version when you start a new Normal Mode run.
-
-Same reason I made All Legend. Put an L on that sword I always leave in the shop and suddenly I want to give it a swing. [url={ALL_LEGEND_URL}]Try All Legend[/url]
+Subscribe to the version you want, enable the mod menu in Gameplay options, then select one of the two melee versions when you start a new Normal Mode run.
 
 Supports Dead Cells Update {GAME_UPDATE}. The Workshop build cannot extend the King's Scepter's body-contact hit detection.
 

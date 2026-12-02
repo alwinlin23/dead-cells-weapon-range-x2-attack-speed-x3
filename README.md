@@ -4,13 +4,13 @@
 
 ## 简体中文
 
-**同一套装备玩腻了？** 指虎嫌手短，重剑嫌出手慢，最后又买回那把老熟人。先把手伸长一点，想打快了就加攻速，想看看平时回收的装备带 L 是什么样，就开 All Legend 打一关。
+**同一套装备玩腻了？** 下把开 All Legend，挑把平时见了就回收的武器，试试带 L 是什么手感。指虎老差半步？开两倍攻击范围。重剑第三下还没砸出来就得滚？试试两倍攻击范围加三倍攻速。
 
-1. [攻击范围 ×2](#melee-range-x2)。先退半步，再试试那副指虎。
-2. [攻击范围 ×2 + 三倍攻速](#melee-range-x2-attack-speed-x3)。距离够了还嫌慢，就捡把重剑打一整套。
-3. [攻击范围 ×3](#attack-range-x3)。还想打得更远，换电鞭试试能从哪儿勾到怪。
-4. [攻击范围 ×3 + 三倍攻速](#attack-range-x3-attack-speed-x3)。想站得远也想出手快，就开这档。
-5. 挑一档范围，再加 [All Legend · 全武器传奇](https://github.com/alwinlin23/dead-cells-all-legend)（工坊 v0.3.0）。刷到带 L 的冷门武器，带它打一关再决定回不回收。
+1. [攻击范围 ×2](#melee-range-x2)。先从这档试，拿把短手武器，站开点打。
+2. [攻击范围 ×2 + 三倍攻速](#melee-range-x2-attack-speed-x3)。距离够了，就换把平常嫌慢的重武器试试。
+3. [攻击范围 ×3](#attack-range-x3)。想再站远点就换这档，看看电鞭能隔多远连到下一只怪。
+4. [攻击范围 ×3 + 三倍攻速](#attack-range-x3-attack-speed-x3)。站在怪堆外起手，试试一口气砸完一整套。
+5. [All Legend · 全武器传奇](https://github.com/alwinlin23/dead-cells-all-legend)。选好一档范围后可以加上它，也能单开。刷到有意思的 L 装备，就围着它配一局。
 
 四个范围版都会按档位放大近战命中框和常规刀光。瓦尔蒙特长鞭的鞭梢、触手的伸出距离和晨星鞭的链长也一起放大。电鞭能从更远的地方索敌和连锁，闪电、火焰喷射和冰霜爆破的直接命中范围也拉远了。
 
@@ -22,13 +22,13 @@
 
 ## English
 
-**Tired of the same loadout?** The gauntlets feel too short, the Broadsword takes forever, and there I am buying the same weapon again. Give the stuff you skip more reach, throw in faster swings, or take an L drop through a biome with All Legend.
+**Tired of the same loadout?** Turn on All Legend. Pick a weapon you usually recycle and give its L version a biome. Keep whiffing with the gauntlets? Try double reach. If you're always rolling before the third Broadsword swing, try double reach with triple attack speed.
 
-1. [Attack Range ×2](#melee-range-x2). Take a step back and give those gauntlets another shot.
-2. [Attack Range ×2 + Triple Attack Speed](#melee-range-x2-attack-speed-x3). Got enough reach? Try getting a full Broadsword combo off this time.
-3. [Attack Range ×3](#attack-range-x3). Want to stand even farther back? See what the Electric Whip can catch from there.
-4. [Attack Range ×3 + Triple Attack Speed](#attack-range-x3-attack-speed-x3). Pick this one if you want the longest reach and faster swings.
-5. Pick one range mod and add [All Legend](https://github.com/alwinlin23/dead-cells-all-legend) (Workshop v0.3.0). Give an L drop you'd usually recycle a whole biome first.
+1. [Attack Range ×2](#melee-range-x2). Start here. Grab a short weapon and give yourself a little room to swing.
+2. [Attack Range ×2 + Triple Attack Speed](#melee-range-x2-attack-speed-x3). Once you have the reach, try a heavy weapon you normally pass up for being slow.
+3. [Attack Range ×3](#attack-range-x3). Want to stand farther back? See how far the Electric Whip can chain to the next mob.
+4. [Attack Range ×3 + Triple Attack Speed](#attack-range-x3-attack-speed-x3). Start outside the pack and see if you can get the whole combo off in one go.
+5. [All Legend](https://github.com/alwinlin23/dead-cells-all-legend). Add it to any one range mod or play it on its own. Find an L drop you like and build the run around it.
 
 All four versions scale melee hitboxes and standard swing effects. Valmont's Whip gets a bigger tip-hit area, Tentacle reaches farther, and the Morning Star's chain gets longer. Electric Whip can find targets and chain farther. Lightning Bolt, Flamethrower and Ice Blast get more direct reach too.
 

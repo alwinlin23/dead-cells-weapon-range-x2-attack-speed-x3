@@ -27,8 +27,8 @@ VARIANT_DIRS = {
 WORKSHOP_IDS = {
     (2, False): "3849121971",
     (2, True): "3849154719",
-    (3, False): "0",
-    (3, True): "0",
+    (3, False): "3849425478",
+    (3, True): "3849425535",
 }
 VARIANT_ANCHORS = {
     (2, False): "melee-range-x2",

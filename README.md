@@ -54,13 +54,13 @@ If a whip feels ridiculous or a swing still feels short, drop the weapon name an
 
 ## 攻击范围 ×3 / Attack Range ×3
 
-[GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x3.zip)
+[Steam 创意工坊 / Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849425478) · [GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x3.zip)
 
 <a name="attack-range-x3-attack-speed-x3"></a>
 
 ## 攻击范围 ×3 + 三倍攻速 / Attack Range ×3 + Triple Attack Speed
 
-[GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x3-attack-speed-x3.zip)
+[Steam 创意工坊 / Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849425535) · [GitHub 下载 / Download](https://github.com/alwinlin23/dead-cells-weapon-range-x2-attack-speed-x3/releases/download/v1.1.0/attack-range-x3-attack-speed-x3.zip)
 
 ## 构建和测试 / Build and test locally
 
